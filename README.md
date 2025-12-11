@@ -14,6 +14,10 @@ Enum and Remove Hook in Windows Kernel
 10. 本程序没有自保护，如：进程保护，服务保护，文件保护，驱动保护，反调试等。  
 11. 本程序没有加VMP壳，没有混淆/反反编译，甚至给debug版本。  
 
+技术实现说明：
+- **[注1]** 没有使用符号解析，没有使用特征码。
+- **[注2]** 有待验证是否会触发系统的保护机制（PG/KPP)。
+
 已经实现的功能：  
 1. 枚举和移除进程回调。  
    PsSetCreateProcessNotifyRoutine + PsSetCreateProcessNotifyRoutineEx + PsSetCreateProcessNotifyRoutineEx2  
@@ -74,19 +78,13 @@ Enum and Remove Hook in Windows Kernel
     ExRegisterCallback + ExUnregisterCallback。(对象目录:\Callback)  
 24. 枚举和反注册会话回调  
    （IoRegisterContainerNotification，非SeRegisterLogonSessionTerminatedRoutine/Ex.)  
-25. 枚举HalDispatchTable  
-    没有使用符号解析，没有使用特征码。  
+25. 枚举HalDispatchTable [注1]  
 26. 枚举已经卸载的驱动
-27. 给进程赋予System的Token权限，相当于NT AUTHORITY\SYSTEM。  
-    没有使用符号解析，没有使用特征码。  
-    有待验证是否会触发系统的保护机制（PG/KPP).  
-28. 设置进程的ProcessProtectionLevel。  
-    没有使用符号解析，没有使用特征码。  
-    有待验证是否会触发系统的保护机制（PG/KPP).  
-29. 修改进程的句柄的权限。  
+27. 给进程赋予System的Token权限，相当于NT AUTHORITY\SYSTEM。[注1] [注2]  
+28. 设置进程的ProcessProtectionLevel。[注1] [注2]  
+29. 修改进程的句柄的权限。[注2]  
     如：0x1fffff,这个可以和ObRegisterCallbacks对抗，逃避监控。  
     验证：先切换到目标进程（.process /r /p 0xXXXXXX），然后运行!handle 0xxx。  
-    有待验证是否会触发系统的保护机制（PG/KPP).  
 30. 枚举PiDDBCache  
 31. 枚举HalAcpiDispatchTable  
 32. 枚举HalSubComponents  
